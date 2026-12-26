@@ -1,0 +1,4 @@
+- Only read and edit files inside this project.
+- Never run git push, delete branches, or deploy.
+- Never use --no-verify or set MANUAL_PUSH_APPROVED.
+- Run npm run lint, npm run test and npm run build before committing.
