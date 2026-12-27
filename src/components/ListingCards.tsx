@@ -25,7 +25,7 @@ export default function ListingCards({
   onOpenModal,
   imageOnError,
   resultCount,
-  userListings,
+  _userListings,
   onRemoveListing,
 }: ListingCardsProps) {
   return (

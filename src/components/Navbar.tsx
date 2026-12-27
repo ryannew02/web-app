@@ -12,7 +12,7 @@ const navLinks = [
   { label: 'Campgrounds', href: '#parks' },
 ]
 
-export default function Navbar({ favoritesCount, userListingsCount, onListYourRV }: NavbarProps) {
+export default function Navbar({ userListingsCount, onListYourRV }: NavbarProps) {
   const [open, setOpen] = useState(false)
 
   return (
