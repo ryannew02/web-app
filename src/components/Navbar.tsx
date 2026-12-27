@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 interface NavbarProps {
+  favoritesCount: number
   userListingsCount: number
   onListYourRV: () => void
 }
@@ -11,7 +12,7 @@ const navLinks = [
   { label: 'Campgrounds', href: '#parks' },
 ]
 
-export default function Navbar({ userListingsCount, onListYourRV }: NavbarProps) {
+export default function Navbar({ favoritesCount, userListingsCount, onListYourRV }: NavbarProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -38,6 +39,19 @@ export default function Navbar({ userListingsCount, onListYourRV }: NavbarProps)
                 </a>
               </li>
             ))}
+            {favoritesCount > 0 && (
+              <li>
+                <a
+                  href="#listings"
+                  className="relative inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 transition-colors text-sm font-medium"
+                >
+                  <svg className="h-4 w-4 fill-red-500 text-red-500" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                  Favorites
+                </a>
+              </li>
+            )}
             <li>
               <button
                 type="button"
@@ -93,6 +107,20 @@ export default function Navbar({ userListingsCount, onListYourRV }: NavbarProps)
                 </a>
               </li>
             ))}
+            {favoritesCount > 0 && (
+              <li>
+                <a
+                  href="#listings"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-4 py-2 text-red-500 hover:bg-gray-100 transition-colors text-sm font-medium"
+                >
+                  <svg className="h-4 w-4 fill-red-500" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                  Favorites ({favoritesCount})
+                </a>
+              </li>
+            )}
             <li>
               <button
                 type="button"

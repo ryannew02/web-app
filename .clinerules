@@ -26,3 +26,8 @@ Whenever you create or modify React components, CSS, or Tailwind layouts:
 ## Tool-Call Recovery
 - Always use `replace_in_file` (not `write_to_file`) when modifying an existing file.
 - If any file-edit tool fails once, re-read the file first before retrying; never repeat an identical tool call twice in a row.
+
+## Post-Edit Deployment Reminder
+- After completing any code changes and committing locally, always provide the deploy command at the end of your response:
+  - Full deploy: `cd /home/ryanj/projects/web-app && bash scripts/deploy.sh`
+  - Webhook only (if push already done): `curl -fsS -X POST -H "Authorization: Bearer 1|4gAatCKssbVZKryQusRd38UqpCVey4tVtP5rYuft49c9baf6" "http://192.168.1.212:8000/api/v1/deploy?uuid=h8iaojrhb1usxronz7amcw0a&force=false"`

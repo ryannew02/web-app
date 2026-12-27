@@ -11,6 +11,7 @@ interface ListingCardsProps {
   onOpenModal: (listing: Listing) => void
   imageOnError: (e: React.SyntheticEvent<HTMLImageElement>) => void
   resultCount: number
+  userListings: number[]
   onRemoveListing?: (id: number) => void
 }
 
@@ -24,6 +25,7 @@ export default function ListingCards({
   onOpenModal,
   imageOnError,
   resultCount,
+  userListings,
   onRemoveListing,
 }: ListingCardsProps) {
   return (
@@ -69,12 +71,12 @@ export default function ListingCards({
                     {item.reviews === 0 ? 'New' : 'Highly rated'}
                   </span>
                 )}
-                {item.userCreated && (
+                {userListings.includes(item.id) && (
                   <span className="absolute top-3 left-3 rounded-full bg-blue-500 px-2.5 py-0.5 text-xs font-medium text-white">
                     Your Listing
                   </span>
                 )}
-                {item.userCreated && onRemoveListing ? (
+                {userListings.includes(item.id) && onRemoveListing ? (
                   <button
                     type="button"
                     onClick={(e) => {
