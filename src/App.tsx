@@ -8,6 +8,7 @@ import SignatureStays from './components/SignatureStays'
 import PopularDestinations from './components/PopularDestinations'
 import StateDirectory from './components/StateDirectory'
 import Footer from './components/Footer'
+import ListRvModal from './components/ListRvModal'
 import { listings, type Listing, categories } from './data/listings'
 
 const SERVICE_FEE = 50
@@ -15,11 +16,6 @@ const SERVICE_FEE = 50
 export interface BookingModalProps {
   listing: Listing | null
   onClose: () => void
-}
-
-export interface ListRvModalProps {
-  onClose: () => void
-  onAddListing: (listing: Listing) => void
 }
 
 export default function App() {
@@ -37,23 +33,32 @@ export default function App() {
   const [nights, setNights] = useState(3)
   const [bookingConfirmed, setBookingConfirmed] = useState(false)
   const [showListRvModal, setShowListRvModal] = useState(false)
-  const [newListing, setNewListing] = useState({
-    title: '',
-    category: 'Popular',
-    location: '',
-    state: '',
-    pricePerNight: '',
-    sleeps: '',
-    lengthFt: '',
-    imageUrl: '',
-    description: '',
+  const [userListings, setUserListings] = useState<Listing[]>(() => {
+    try {
+      const saved = localStorage.getItem('wanderlust_userListings')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
   })
-  const [listRvSuccess, setListRvSuccess] = useState(false)
   const listingsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     localStorage.setItem('wanderlust_favorites', JSON.stringify(favorites))
   }, [favorites])
+
+  useEffect(() => {
+    localStorage.setItem('wanderlust_userListings', JSON.stringify(userListings))
+  }, [userListings])
+
+  useEffect(() => {
+    const handleAddListing = (event: Event) => {
+      const newListing = (event as CustomEvent).detail as Listing
+      setUserListings((prev) => [...prev, newListing])
+    }
+    window.addEventListener('wanderlust:addListing', handleAddListing)
+    return () => window.removeEventListener('wanderlust:addListing', handleAddListing)
+  }, [])
 
   const toggleFavorite = useCallback((id: number) => {
     setFavorites((prev) =>
@@ -61,8 +66,14 @@ export default function App() {
     )
   }, [])
 
-  const filteredListings = listings.filter((l) => {
-    const matchesCategory = activeFilter === 'All' || l.category === activeFilter
+  const removeUserListing = useCallback((id: number) => {
+    setUserListings((prev) => prev.filter((l) => l.id !== id))
+  }, [])
+
+  const allListings = [...listings, ...userListings]
+
+  const filteredListings = allListings.filter((l) => {
+    const matchesCategory = activeFilter === 'All' || l.category === activeFilter || l.userCreated
     const query = searchQuery.toLowerCase().trim()
     const matchesSearch =
       query === '' ||
@@ -107,31 +118,6 @@ export default function App() {
     setBookingConfirmed(true)
   }, [])
 
-  const handleListRvSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault()
-      if (newListing.title.trim() === '' || newListing.pricePerNight === '') return
-      const id = Math.max(0, ...listings.map((l) => l.id)) + 1
-      const listing: Listing = {
-        id,
-        title: newListing.title.trim(),
-        category: newListing.category,
-        location: newListing.location.trim(),
-        state: newListing.state.trim().toUpperCase(),
-        pricePerNight: Number(newListing.pricePerNight),
-        sleeps: Number(newListing.sleeps) || 2,
-        lengthFt: Number(newListing.lengthFt) || 20,
-        rating: 5.0,
-        reviews: 0,
-        imageUrl: newListing.imageUrl.trim() || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=450&fit=crop',
-        description: newListing.description.trim() || 'New listing',
-      }
-      window.dispatchEvent(new CustomEvent('wanderlust:addListing', { detail: listing }))
-      setListRvSuccess(true)
-    },
-    [newListing]
-  )
-
   const imageOnError = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       e.currentTarget.src = 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=450&fit=crop'
@@ -143,6 +129,7 @@ export default function App() {
     <div className="min-h-screen bg-white text-gray-900">
       <Navbar
         favoritesCount={favorites.length}
+        userListingsCount={userListings.length}
         onListYourRV={() => setShowListRvModal(true)}
       />
       <main>
@@ -164,6 +151,8 @@ export default function App() {
             onOpenModal={openBookingModal}
             imageOnError={imageOnError}
             resultCount={filteredListings.length}
+            userListings={userListings.map((l) => l.id)}
+            onRemoveListing={removeUserListing}
           />
         </div>
         <NationalParks imageOnError={imageOnError} onLocationClick={handleLocationClick} />
@@ -289,129 +278,13 @@ export default function App() {
       )}
       {/* List Your RV Modal */}
       {showListRvModal && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
-          onClick={() => { setShowListRvModal(false); setListRvSuccess(false) }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="List your RV"
-        >
-          <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between">
-              <h2 className="font-serif text-2xl font-bold text-gray-900">
-                List Your RV
-              </h2>
-              <button
-                type="button"
-                onClick={() => { setShowListRvModal(false); setListRvSuccess(false) }}
-                className="text-gray-400 hover:text-gray-600"
-                aria-label="Close"
-              >
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {listRvSuccess ? (
-              <div className="mt-6 rounded-lg bg-emerald-50 p-6 text-center">
-                <svg className="mx-auto h-10 w-10 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <p className="mt-2 font-semibold text-emerald-700">Listing Added!</p>
-                <p className="text-sm text-emerald-600">Your RV will appear in the listings shortly.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleListRvSubmit} className="mt-4 space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Title</label>
-                  <input
-                    type="text" required value={newListing.title}
-                    onChange={(e) => setNewListing({ ...newListing, title: e.target.value })}
-                    placeholder="e.g. 2024 Winnebago Revel Camper Van"
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Category</label>
-                  <select value={newListing.category}
-                    onChange={(e) => setNewListing({ ...newListing, category: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  >
-                    {categories.map((c) => (<option key={c} value={c}>{c}</option>))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Location</label>
-                    <input type="text" required value={newListing.location}
-                      onChange={(e) => setNewListing({ ...newListing, location: e.target.value })}
-                      placeholder="City"
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">State</label>
-                    <input type="text" required value={newListing.state}
-                      onChange={(e) => setNewListing({ ...newListing, state: e.target.value.toUpperCase() })}
-                      placeholder="e.g. CA" maxLength={2}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    />
-                  </div>
-                </div>                <div className="grid grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Price/Night ($)</label>
-                    <input type="number" required min={1} value={newListing.pricePerNight}
-                      onChange={(e) => setNewListing({ ...newListing, pricePerNight: e.target.value })}
-                      placeholder="200"
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Sleeps</label>
-                    <input type="number" required min={1} value={newListing.sleeps}
-                      onChange={(e) => setNewListing({ ...newListing, sleeps: e.target.value })}
-                      placeholder="4"
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">Length (ft)</label>
-                    <input type="number" required min={1} value={newListing.lengthFt}
-                      onChange={(e) => setNewListing({ ...newListing, lengthFt: e.target.value })}
-                      placeholder="25"
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Image URL (optional)</label>
-                  <input type="url" value={newListing.imageUrl}
-                    onChange={(e) => setNewListing({ ...newListing, imageUrl: e.target.value })}
-                    placeholder="https://..."
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Description</label>
-                  <textarea required rows={3} value={newListing.description}
-                    onChange={(e) => setNewListing({ ...newListing, description: e.target.value })}
-                    placeholder="Describe your RV..."
-                    className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  />
-                </div>
-                <button type="submit"
-                  className="w-full rounded-full bg-gray-900 py-3 text-sm font-semibold text-white hover:bg-gray-800 transition-colors"
-                >
-                  Add Listing
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+        <ListRvModal
+          onClose={() => setShowListRvModal(false)}
+          onAddListing={(listing) => {
+            window.dispatchEvent(new CustomEvent('wanderlust:addListing', { detail: listing }))
+            setShowListRvModal(false)
+          }}
+        />
       )}
     </div>
   )

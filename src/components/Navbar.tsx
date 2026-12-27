@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 interface NavbarProps {
   favoritesCount: number
+  userListingsCount: number
   onListYourRV: () => void
 }
 
@@ -11,7 +12,7 @@ const navLinks = [
   { label: 'Campgrounds', href: '#parks' },
 ]
 
-export default function Navbar({ favoritesCount, onListYourRV }: NavbarProps) {
+export default function Navbar({ favoritesCount, userListingsCount, onListYourRV }: NavbarProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -44,7 +45,7 @@ export default function Navbar({ favoritesCount, onListYourRV }: NavbarProps) {
                 onClick={onListYourRV}
                 className="inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                List Your RV ({favoritesCount})
+                List Your RV ({userListingsCount})
               </button>
             </li>
           </ul>
@@ -99,7 +100,7 @@ export default function Navbar({ favoritesCount, onListYourRV }: NavbarProps) {
                 onClick={() => { onListYourRV(); setOpen(false) }}
                 className="mx-4 flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                List Your RV ({favoritesCount})
+                List Your RV ({userListingsCount})
               </button>
             </li>
           </ul>

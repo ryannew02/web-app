@@ -11,6 +11,8 @@ interface ListingCardsProps {
   onOpenModal: (listing: Listing) => void
   imageOnError: (e: React.SyntheticEvent<HTMLImageElement>) => void
   resultCount: number
+  userListings?: number[]
+  onRemoveListing?: (id: number) => void
 }
 
 export default function ListingCards({
@@ -23,6 +25,8 @@ export default function ListingCards({
   onOpenModal,
   imageOnError,
   resultCount,
+  userListings,
+  onRemoveListing,
 }: ListingCardsProps) {
   return (
     <section id="listings" className="py-12 bg-white">
@@ -67,25 +71,46 @@ export default function ListingCards({
                     {item.reviews === 0 ? 'New' : 'Highly rated'}
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    toggleFavorite(item.id)
-                  }}
-                  className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
-                  aria-label={favorites.includes(item.id) ? 'Remove from wishlist' : 'Add to wishlist'}
-                >
-                  <svg
-                    className={`h-5 w-5 ${favorites.includes(item.id) ? 'text-red-500 fill-red-500' : 'text-gray-700'}`}
-                    fill={favorites.includes(item.id) ? 'currentColor' : 'none'}
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
+                {item.userCreated && (
+                  <span className="absolute top-3 left-3 rounded-full bg-blue-500 px-2.5 py-0.5 text-xs font-medium text-white">
+                    Your Listing
+                  </span>
+                )}
+                {item.userCreated && onRemoveListing ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onRemoveListing(item.id)
+                    }}
+                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-red-500/80 flex items-center justify-center hover:bg-red-500 transition-colors"
+                    aria-label="Remove listing"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                  </svg>
-                </button>
+                    <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleFavorite(item.id)
+                    }}
+                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
+                    aria-label={favorites.includes(item.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+                  >
+                    <svg
+                      className={`h-5 w-5 ${favorites.includes(item.id) ? 'text-red-500 fill-red-500' : 'text-gray-700'}`}
+                      fill={favorites.includes(item.id) ? 'currentColor' : 'none'}
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </button>
+                )}
               </div>
               <div className="p-4">
                 <h3 className="font-bold text-base text-gray-900 line-clamp-2 leading-tight">{item.title}</h3>

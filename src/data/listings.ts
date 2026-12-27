@@ -11,6 +11,7 @@ export interface Listing {
   reviews: number
   imageUrl: string
   description: string
+  userCreated?: boolean
 }
 
 export const listings: Listing[] = [
