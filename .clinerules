@@ -1,14 +1,28 @@
-# Rules
-- Only read and edit files inside this project.
-- Never run git push, delete branches, or deploy.
-- Never use --no-verify or set MANUAL_PUSH_APPROVED.
-- Run npm run lint, npm run test and npm run build before committing.
+# Local Agentic Web Dev Workflow & Guardrails
 
-# Visual check (after any UI change)
-1. Run npm run lint and npm run build.
-2. If http://localhost:5173 is not responding, run: nohup npm run dev >/tmp/vite-dev.log 2>&1 &
-3. Open it with Playwright and check the console for errors.
-4. Take screenshots at 1280x800 and 390x844.
-5. Look for overflow, clipped text, overlap and low contrast.
-6. Fix problems and recheck, at most 3 times. Then stop and report what is left.
-7. Close the browser and stop only a dev server you started.
+## Stack & Environment
+- Runtime: Ubuntu WSL2, Vite + React + TypeScript + Tailwind CSS v4.
+- Dev server URL: http://localhost:5173 (strictPort=true).
+
+## Mandatory Visual Verification Loop (UI Changes)
+Whenever you create or modify React components, CSS, or Tailwind layouts:
+1. Run `npm run lint` and `npm run build` first to catch TypeScript or syntax errors.
+2. Check if Vite is already listening on port 5173 (`curl -sf http://localhost:5173 >/dev/null`). If not, start it in the background (`nohup npm run dev >/tmp/vite-dev.log 2>&1 &`) and wait until port 5173 responds.
+3. Use Playwright MCP (`browser_navigate`) to load `http://localhost:5173`.
+4. Call `browser_console_messages`. If any console `error` or uncaught page error appears, fix it immediately before continuing.
+5. Capture and visually inspect **two viewports**:
+   - Desktop: `browser_resize` (width: 1280, height: 800) → `browser_take_screenshot`
+   - Mobile: `browser_resize` (width: 390, height: 844) → `browser_take_screenshot`
+6. Inspect both screenshots for horizontal overflow, clipped text, broken grids, low contrast, or overlapping elements.
+7. If visual defects exist, patch the source files, wait 1 second for Vite HMR, and repeat steps 4–6.
+8. **Loop Cap:** Never exceed 3 consecutive visual patch iterations. If defects persist after 3 loops, stop and summarize the remaining issue for the user.
+9. Call `browser_close` when verification passes, and terminate any temporary background Vite process you started.
+
+## Autonomy & Deployment Guardrails
+- Allowed autonomously: file reads/edits in workspace, `npm install` (dev/app packages), `npm run dev/build/lint/test`, Playwright MCP browser checks/screenshots, and local `git status/diff/add/commit`.
+- STRICTLY FORBIDDEN without explicit manual user approval: `git push`, `./scripts/deploy.sh`, `git branch -D`, deleting remote branches, triggering GitHub Actions workflows, `docker push`, calling Coolify deploy webhooks/APIs, or destructive shell commands (`rm -rf` outside `dist`/temp).
+- When work is verified and committed locally, STOP and output `./scripts/deploy.sh` for the user to run manually (never run `./scripts/deploy.sh` or `git push` yourself).
+
+## Tool-Call Recovery
+- Always use `replace_in_file` (not `write_to_file`) when modifying an existing file.
+- If any file-edit tool fails once, re-read the file first before retrying; never repeat an identical tool call twice in a row.

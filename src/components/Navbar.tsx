@@ -1,25 +1,24 @@
 import { useState } from 'react'
 
 const navLinks = [
-  { label: 'Features', href: '#features' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'RV Rentals', href: '#listings' },
+  { label: 'Car Rentals', href: '#listings' },
+  { label: 'Campgrounds', href: '#parks' },
 ]
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-md border-b border-gray-800">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-2 text-white font-bold text-xl">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-gray-950 font-extrabold text-sm">
-              AP
+          <a href="#" className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white font-bold text-sm">
+              W
             </span>
-            ArcPulse
+            <span className="font-serif text-xl font-bold text-gray-900">Wanderlust</span>
           </a>
 
           {/* Desktop links */}
@@ -28,7 +27,7 @@ export default function Navbar() {
               <li key={link.label}>
                 <a
                   href={link.href}
-                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
+                  className="text-gray-500 hover:text-gray-900 transition-colors text-sm font-medium"
                 >
                   {link.label}
                 </a>
@@ -36,10 +35,10 @@ export default function Navbar() {
             ))}
             <li>
               <a
-                href="#get-started"
-                className="inline-flex items-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition-colors"
+                href="#listings"
+                className="inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                Get Started
+                List Your RV
               </a>
             </li>
           </ul>
@@ -53,17 +52,17 @@ export default function Navbar() {
             className="md:hidden flex flex-col justify-center items-center gap-1.5 w-8 h-8"
           >
             <span
-              className={`block w-6 h-0.5 bg-white transition-all duration-300 ${
+              className={`block w-6 h-0.5 bg-gray-900 transition-all duration-300 ${
                 open ? 'rotate-45 translate-y-[5px]' : ''
               }`}
             />
             <span
-              className={`block w-6 h-0.5 bg-white transition-all duration-300 ${
+              className={`block w-6 h-0.5 bg-gray-900 transition-all duration-300 ${
                 open ? 'opacity-0' : ''
               }`}
             />
             <span
-              className={`block w-6 h-0.5 bg-white transition-all duration-300 ${
+              className={`block w-6 h-0.5 bg-gray-900 transition-all duration-300 ${
                 open ? '-rotate-45 -translate-y-[5px]' : ''
               }`}
             />
@@ -82,7 +81,7 @@ export default function Navbar() {
                 <a
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 transition-colors text-sm font-medium"
+                  className="block rounded-lg px-4 py-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium"
                 >
                   {link.label}
                 </a>
@@ -90,11 +89,11 @@ export default function Navbar() {
             ))}
             <li>
               <a
-                href="#get-started"
+                href="#listings"
                 onClick={() => setOpen(false)}
-                className="mx-4 flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition-colors"
+                className="mx-4 flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                Get Started
+                List Your RV
               </a>
             </li>
           </ul>

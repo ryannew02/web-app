@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --color-accent: #C26D4A;
+  --color-accent-hover: #B06040;
+  --color-footer: #2B4C44;
+
+  --font-serif: 'Playfair Display', 'Merriweather', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -8,4 +17,5 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
 }
