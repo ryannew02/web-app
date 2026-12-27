@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 interface NavbarProps {
-  favoritesCount: number
   userListingsCount: number
   onListYourRV: () => void
 }

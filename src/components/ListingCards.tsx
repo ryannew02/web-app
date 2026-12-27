@@ -11,7 +11,6 @@ interface ListingCardsProps {
   onOpenModal: (listing: Listing) => void
   imageOnError: (e: React.SyntheticEvent<HTMLImageElement>) => void
   resultCount: number
-  userListings?: number[]
   onRemoveListing?: (id: number) => void
 }
 
@@ -25,7 +24,6 @@ export default function ListingCards({
   onOpenModal,
   imageOnError,
   resultCount,
-  _userListings,
   onRemoveListing,
 }: ListingCardsProps) {
   return (
