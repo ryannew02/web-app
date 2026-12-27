@@ -16,7 +16,7 @@ const parks = [
     thumbnails: [
       'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=100&h=70&fit=crop',
       'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=100&h=70&fit=crop',
-      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=100&h=70&fit=crop',
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=100&h=70&fit=crop',
     ],
   },
   {
@@ -31,7 +31,12 @@ const parks = [
   },
 ]
 
-export default function NationalParks() {
+interface NationalParksProps {
+  imageOnError: (e: React.SyntheticEvent<HTMLImageElement>) => void
+  onLocationClick: (location: string, state: string) => void
+}
+
+export default function NationalParks({ imageOnError, onLocationClick }: NationalParksProps) {
   return (
     <section id="parks" className="py-12 sm:py-20 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -62,6 +67,7 @@ export default function NationalParks() {
               <div
                 key={park.name}
                 className="snap-start shrink-0 w-80 sm:w-96 rounded-xl overflow-hidden relative group/card cursor-pointer"
+                onClick={() => onLocationClick(park.name, park.state)}
               >
                 <div className="aspect-[3/4] relative">
                   <img
@@ -69,6 +75,7 @@ export default function NationalParks() {
                     alt={park.name}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105"
                     loading="lazy"
+                    onError={imageOnError}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -88,6 +95,7 @@ export default function NationalParks() {
                       alt=""
                       className="h-12 w-16 rounded-md object-cover"
                       loading="lazy"
+                      onError={imageOnError}
                     />
                   ))}
                   <span className="h-12 flex items-center rounded-md bg-gray-100 px-2.5 text-xs font-medium text-gray-600 shrink-0">

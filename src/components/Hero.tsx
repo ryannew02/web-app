@@ -1,4 +1,19 @@
-export default function Hero() {
+import type { FormEvent } from 'react'
+
+interface HeroProps {
+  searchQuery: string
+  onSearchChange: (val: string) => void
+  onSearchSubmit: (e?: FormEvent) => void
+  onLocationClick: (location: string, state: string) => void
+}
+
+const quickLocations = [
+  { label: 'California', location: 'San Francisco', state: 'CA' },
+  { label: 'Colorado', location: 'Denver', state: 'CO' },
+  { label: 'Texas', location: 'Austin', state: 'TX' },
+]
+
+export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onLocationClick }: HeroProps) {
   return (
     <section className="pt-24 pb-12 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -16,22 +31,40 @@ export default function Hero() {
 
         {/* Search bar */}
         <div className="max-w-3xl mx-auto">
-          <div className="relative flex items-center">
-            <input
-              type="text"
-              placeholder='Try "Family of 4 with a dog, California coast road trip"'
-              className="w-full rounded-full border border-gray-300 bg-white px-6 py-4 pr-32 text-base text-gray-900 placeholder-gray-400 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-shadow"
-            />
+          <form onSubmit={onSearchSubmit}>
+            <div className="relative flex items-center">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder={'Try "Family of 4 with a dog, California coast road trip"'}
+                className="w-full rounded-full border border-gray-300 bg-white px-6 py-4 pr-32 text-base text-gray-900 placeholder-gray-400 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-shadow"
+              />
+              <button
+                type="submit"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-gray-900 text-white flex items-center justify-center hover:bg-gray-800 transition-colors"
+                aria-label="Search"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Quick location pills */}
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {quickLocations.map((loc) => (
             <button
+              key={loc.label}
               type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-gray-900 text-white flex items-center justify-center hover:bg-gray-800 transition-colors"
-              aria-label="Search"
+              onClick={() => onLocationClick(loc.location, loc.state)}
+              className="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-white px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+              {loc.label}
             </button>
-          </div>
+          ))}
         </div>
 
         {/* ChatGPT pill */}

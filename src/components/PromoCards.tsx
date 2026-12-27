@@ -13,7 +13,7 @@ const promoCards = [
   },
   {
     image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&h=400&fit=crop',
-    title: 'All New — We have those too.',
+    title: 'All New - we have those too.',
     subtitle: 'Explore our latest vehicle arrivals.',
     cta: 'Rent a car',
   },
@@ -25,7 +25,11 @@ const promoCards = [
   },
 ]
 
-export default function PromoCards() {
+interface PromoCardsProps {
+  imageOnError: (e: React.SyntheticEvent<HTMLImageElement>) => void
+}
+
+export default function PromoCards({ imageOnError }: PromoCardsProps) {
   return (
     <section className="py-8 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -40,6 +44,7 @@ export default function PromoCards() {
                 alt={card.title}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
+                onError={imageOnError}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">

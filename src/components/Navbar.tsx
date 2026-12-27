@@ -1,12 +1,17 @@
 import { useState } from 'react'
 
+interface NavbarProps {
+  favoritesCount: number
+  onListYourRV: () => void
+}
+
 const navLinks = [
   { label: 'RV Rentals', href: '#listings' },
   { label: 'Car Rentals', href: '#listings' },
   { label: 'Campgrounds', href: '#parks' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ favoritesCount, onListYourRV }: NavbarProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -34,12 +39,13 @@ export default function Navbar() {
               </li>
             ))}
             <li>
-              <a
-                href="#listings"
+              <button
+                type="button"
+                onClick={onListYourRV}
                 className="inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                List Your RV
-              </a>
+                List Your RV ({favoritesCount})
+              </button>
             </li>
           </ul>
 
@@ -88,13 +94,13 @@ export default function Navbar() {
               </li>
             ))}
             <li>
-              <a
-                href="#listings"
-                onClick={() => setOpen(false)}
+              <button
+                type="button"
+                onClick={() => { onListYourRV(); setOpen(false) }}
                 className="mx-4 flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                List Your RV
-              </a>
+                List Your RV ({favoritesCount})
+              </button>
             </li>
           </ul>
         </div>
