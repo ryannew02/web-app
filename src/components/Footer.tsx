@@ -1,5 +1,3 @@
-const year = new Date().getFullYear()
-
 export default function Footer() {
   return (
     <footer id="contact" className="bg-gray-950 border-t border-gray-800">
@@ -12,7 +10,7 @@ export default function Footer() {
             ArcPulse
           </div>
           <p className="text-sm text-gray-500">
-            &copy; {year} ArcPulse. All rights reserved.
+            © 2026 ArcPulse Local AI Monitoring. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">
